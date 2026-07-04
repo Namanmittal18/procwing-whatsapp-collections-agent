@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}ProcWing WhatsApp Collections Agent{% endblock %}
+{% block page_title %}ProcWing Collections Agent{% endblock %}
+
+{% block content %}
+<main class="container shell px-3 px-lg-4 py-4 fade-in">
+    <section class="hero d-flex align-items-center">
+        <div class="row g-4 align-items-center w-100">
+            <div class="col-lg-7">
+                <div class="pe-lg-5">
+                    <span class="badge badge-soft badge-low mb-3"><i class="bi bi-shield-check me-1"></i>Enterprise AR Workspace</span>
+                    <h2 class="display-5 fw-bold mb-3">Manage receivables, reports, and WhatsApp follow-ups from one clean dashboard.</h2>
+                    <p class="lead text-secondary mb-4">Upload your AR workbook, review ageing, generate weekly payment schedules, and respond through Twilio WhatsApp Sandbox.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-primary btn-lg" href="{{ url_for('invoice_list') }}"><i class="bi bi-speedometer2 me-1"></i>Open Dashboard</a>
+                        <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('upload_page') }}"><i class="bi bi-cloud-arrow-up me-1"></i>Upload Workbook</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card enterprise-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-4">
+                            <div>
+                                <div class="small text-secondary fw-bold text-uppercase">Workspace</div>
+                                <h3 class="h5 fw-bold mb-0">Quick actions</h3>
+                            </div>
+                            <span class="icon-chip"><i class="bi bi-lightning-charge"></i></span>
+                        </div>
+                        <div class="vstack gap-3">
+                            <a class="d-flex align-items-center justify-content-between text-decoration-none p-3 rounded-4 border" href="{{ url_for('invoice_list') }}">
+                                <span><i class="bi bi-receipt me-2"></i>Invoice Dashboard</span><i class="bi bi-arrow-right"></i>
+                            </a>
+                            <a class="d-flex align-items-center justify-content-between text-decoration-none p-3 rounded-4 border" href="{{ url_for('payment_schedule') }}">
+                                <span><i class="bi bi-calendar-week me-2"></i>Payment Schedule</span><i class="bi bi-arrow-right"></i>
+                            </a>
+                            <a class="d-flex align-items-center justify-content-between text-decoration-none p-3 rounded-4 border" href="{{ url_for('collection_followup') }}">
+                                <span><i class="bi bi-graph-up-arrow me-2"></i>Collection Follow-up</span><i class="bi bi-arrow-right"></i>
+                            </a>
+                            <a class="d-flex align-items-center justify-content-between text-decoration-none p-3 rounded-4 border" href="/docs">
+                                <span><i class="bi bi-braces me-2"></i>Swagger APIs</span><i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

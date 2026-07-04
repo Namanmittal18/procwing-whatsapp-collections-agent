@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Weekly Payment Schedule{% endblock %}
+{% block page_title %}Weekly Payment Schedule{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active" aria-current="page">Payment Schedule</li>{% endblock %}
+
+{% block content %}
+<main class="container shell px-3 px-lg-4 py-4 fade-in">
+    <section class="card enterprise-card search-panel mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex align-items-start gap-3 mb-4">
+                <span class="icon-chip"><i class="bi bi-calendar-week"></i></span>
+                <div>
+                    <h2 class="h5 fw-bold mb-1">Generate payment schedule</h2>
+                    <p class="text-secondary mb-0">Find a customer and review overdue, current-week, and ageing totals.</p>
+                </div>
+            </div>
+            <form class="row g-2" method="get" action="{{ url_for('payment_schedule') }}">
+                <div class="col-lg">
+                    <label class="form-label" for="customer-search">Customer</label>
+                    <input class="form-control" id="customer-search" name="customer" placeholder="Start typing a customer name" required type="search" value="{{ customer }}" data-autocomplete='{{ customer_names|tojson }}'>
+                </div>
+                <div class="col-lg-auto d-flex align-items-end">
+                    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-lightning-charge me-1"></i>Generate Report</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    {% if report and not report.found %}
+    <div class="alert alert-warning border-0 shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ report.message }}
+    </div>
+    {% elif report %}
+    <section id="payment-report" class="report-panel">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <div class="text-secondary small text-uppercase fw-bold">Customer</div>
+                <h2 class="h3 fw-bold mb-1">{{ report.customer_name }}</h2>
+                <div class="text-secondary">Week: {{ report.week_start.strftime('%d %b %Y') }}–{{ report.week_end.strftime('%d %b %Y') }}</div>
+            </div>
+            <div class="report-actions d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary" type="button" data-copy-report="#payment-report"><i class="bi bi-clipboard me-1"></i>Copy Report</button>
+                <button class="btn btn-outline-secondary" type="button" data-print-report><i class="bi bi-printer me-1"></i>Print / PDF</button>
+                <button class="btn btn-outline-secondary" type="button" data-download-csv="#payment-invoices" data-filename="payment-schedule.csv"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Download Excel</button>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="metric-label">Overdue Amount</div>
+                <div class="metric-value mt-2">₹{{ "{:,.2f}".format(report.overdue_amount) }}</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="metric-label">Due This Week</div>
+                <div class="metric-value mt-2">₹{{ "{:,.2f}".format(report.due_this_week) }}</div>
+            </div></div></div>
+            <div class="col-md-4"><div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="metric-label">Total Outstanding</div>
+                <div class="metric-value mt-2">₹{{ "{:,.2f}".format(report.total_outstanding) }}</div>
+            </div></div></div>
+        </div>
+
+        <section class="row g-3 mb-4" aria-label="Ageing cards">
+            {% for row in report.ageing_breakdown %}
+            <div class="col-sm-6 col-lg">
+                <div class="card enterprise-card h-100"><div class="card-body">
+                    <div class="small text-secondary fw-bold">{{ row.label }}</div>
+                    <div class="h4 fw-bold mt-2 mb-0">₹{{ "{:,.2f}".format(row.amount) }}</div>
+                </div></div>
+            </div>
+            {% endfor %}
+        </section>
+
+        <div class="row g-4">
+            <div class="col-xl-8">
+                <section class="card enterprise-card h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-0"><h3 class="h5 fw-bold mb-0">Invoice Table</h3></div>
+                    <div class="table-responsive p-2">
+                        <table id="payment-invoices" class="table table-striped table-hover align-middle mb-0">
+                            <thead><tr><th>Invoice Number</th><th>Due Date</th><th class="text-end">Outstanding</th><th>Status</th></tr></thead>
+                            <tbody>
+                                {% for invoice in report.invoices %}
+                                <tr>
+                                    <td class="fw-semibold">{{ invoice.invoice_number }}</td>
+                                    <td>{{ invoice.due_date.strftime('%d %b %Y') if invoice.due_date else '—' }}</td>
+                                    <td class="text-end fw-bold">₹{{ "{:,.2f}".format(invoice.outstanding) }}</td>
+                                    <td><span class="badge badge-soft {{ 'badge-neutral' if not invoice.due_date else 'badge-overdue' }}">Open</span></td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="4" class="text-center py-5 text-secondary">No invoices to display.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <div class="col-xl-4">
+                <section class="card enterprise-card h-100">
+                    <div class="card-body p-4">
+                        <h3 class="h5 fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Report History</h3>
+                        <div class="d-flex justify-content-between py-2 border-bottom"><span>Report Type</span><span class="fw-semibold">Payment Schedule</span></div>
+                        <div class="d-flex justify-content-between py-2 border-bottom"><span>Customer</span><span class="fw-semibold text-end">{{ report.customer_name }}</span></div>
+                        <div class="d-flex justify-content-between py-2 border-bottom"><span>Generated Time</span><span class="text-secondary">Current session</span></div>
+                        <div class="d-flex justify-content-between py-2"><span>Download</span><button class="btn btn-link btn-sm p-0" type="button" data-download-csv="#payment-invoices" data-filename="payment-schedule.csv">CSV</button></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <section class="empty-state p-5 text-center">
+        <i class="bi bi-calendar2-check display-5 text-secondary"></i>
+        <h2 class="h5 mt-3">No report generated yet.</h2>
+        <p class="text-secondary mb-0">Enter a customer name above to generate a weekly payment schedule.</p>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

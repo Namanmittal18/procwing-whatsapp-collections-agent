@@ -1,0 +1,343 @@
+:root {
+    --pw-primary: #0f766e;
+    --pw-primary-dark: #115e59;
+    --pw-success: #16a34a;
+    --pw-warning: #f59e0b;
+    --pw-danger: #dc2626;
+    --pw-bg: #f8fafc;
+    --pw-card: #ffffff;
+    --pw-text: #0f172a;
+    --pw-muted: #64748b;
+    --pw-border: #e2e8f0;
+    --pw-shadow: 0 18px 45px rgba(15, 23, 42, 0.07);
+}
+
+body {
+    min-height: 100vh;
+    color: var(--pw-text);
+    background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 34rem),
+        var(--pw-bg);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a {
+    color: var(--pw-primary);
+}
+
+a:hover {
+    color: var(--pw-primary-dark);
+}
+
+.app-navbar,
+.page-toolbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(18px);
+}
+
+.app-navbar {
+    box-shadow: 0 1px 0 rgba(226, 232, 240, 0.8);
+}
+
+.navbar-brand {
+    color: var(--pw-text);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.brand-mark,
+.icon-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    color: #fff;
+    background: var(--pw-primary);
+    border-radius: 0.85rem;
+}
+
+.navbar .nav-link {
+    color: #475569;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    padding-inline: 0.85rem;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+    color: var(--pw-primary);
+    background: #ecfdf5;
+}
+
+.breadcrumb {
+    --bs-breadcrumb-divider-color: #94a3b8;
+    font-size: 0.82rem;
+}
+
+.page-title {
+    font-size: clamp(1.45rem, 1.1rem + 1vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.shell {
+    max-width: 1600px;
+}
+
+.hero {
+    min-height: calc(100vh - 180px);
+}
+
+.card {
+    border-color: var(--pw-border);
+    border-radius: 1.15rem;
+}
+
+.enterprise-card {
+    background: var(--pw-card);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: var(--pw-shadow);
+    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.enterprise-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 55px rgba(15, 23, 42, 0.1);
+}
+
+.kpi-card .metric-label {
+    color: var(--pw-muted);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    font-size: clamp(1.65rem, 1.2rem + 1vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+}
+
+.btn {
+    border-radius: 0.8rem;
+    font-weight: 700;
+}
+
+.btn-primary,
+.btn-success {
+    border-color: var(--pw-primary);
+    background: var(--pw-primary);
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    border-color: var(--pw-primary-dark);
+    background: var(--pw-primary-dark);
+}
+
+.form-control,
+.form-select {
+    border-color: var(--pw-border);
+    border-radius: 0.85rem;
+    min-height: 2.85rem;
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible,
+.nav-link:focus-visible {
+    border-color: var(--pw-primary);
+    box-shadow: 0 0 0 0.22rem rgba(15, 118, 110, 0.16);
+}
+
+.table {
+    --bs-table-striped-bg: #f8fafc;
+    color: #1e293b;
+}
+
+.table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--pw-border);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.table tbody tr {
+    transition: background-color 140ms ease;
+}
+
+.table tbody tr:hover {
+    background: #f0fdfa;
+}
+
+.ageing-tab,
+.filter-chip {
+    color: inherit;
+    border: 1px solid var(--pw-border);
+    border-radius: 1rem;
+    background: #fff;
+    transition: all 150ms ease;
+}
+
+.ageing-tab {
+    width: 205px;
+}
+
+.ageing-tab:hover,
+.ageing-tab.active,
+.filter-chip:hover,
+.filter-chip.active {
+    color: var(--pw-primary);
+    border-color: rgba(15, 118, 110, 0.35);
+    background: #f0fdfa;
+}
+
+.badge-soft {
+    border-radius: 999px;
+    font-weight: 800;
+    padding: 0.45rem 0.7rem;
+}
+
+.badge-low {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.badge-medium,
+.badge-not-due {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.badge-high,
+.badge-overdue {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.badge-neutral {
+    color: #334155;
+    background: #e2e8f0;
+}
+
+.upload-dropzone {
+    border: 1.5px dashed #99f6e4;
+    border-radius: 1.25rem;
+    background: linear-gradient(180deg, #f0fdfa, #fff);
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.upload-dropzone.drag-active {
+    border-color: var(--pw-primary);
+    background: #ccfbf1;
+    transform: scale(1.01);
+}
+
+.autocomplete-menu {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 0.35rem);
+    z-index: 1050;
+    display: none;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--pw-border);
+    border-radius: 0.95rem;
+}
+
+.autocomplete-menu.show {
+    display: block;
+}
+
+.autocomplete-item {
+    display: block;
+    width: 100%;
+    padding: 0.75rem 0.95rem;
+    color: #334155;
+    text-align: left;
+    background: #fff;
+    border: 0;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.active {
+    color: var(--pw-primary);
+    background: #f0fdfa;
+}
+
+.empty-state {
+    border: 1px dashed #cbd5e1;
+    background: #fff;
+    border-radius: 1.25rem;
+}
+
+.skeleton {
+    min-height: 0.85rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e2e8f0, #f8fafc, #e2e8f0);
+    background-size: 200% 100%;
+    animation: skeleton 1.4s ease infinite;
+}
+
+@keyframes skeleton {
+    to {
+        background-position-x: -200%;
+    }
+}
+
+.fade-in {
+    animation: fadeIn 180ms ease both;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.app-footer {
+    border-top: 1px solid var(--pw-border);
+    background: #fff;
+}
+
+@media print {
+    .app-navbar,
+    .page-toolbar,
+    .app-footer,
+    .report-actions,
+    .search-panel {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .enterprise-card {
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .metric-value {
+        font-size: 1.65rem;
+    }
+
+    .ageing-tab {
+        width: 180px;
+    }
+}

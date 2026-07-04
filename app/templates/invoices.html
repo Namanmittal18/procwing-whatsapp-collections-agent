@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+
+{% block title %}Invoice Dashboard{% endblock %}
+{% block page_title %}Invoice Dashboard{% endblock %}
+
+{% block content %}
+<main class="container-fluid shell px-3 px-lg-4 py-4 fade-in">
+    {% if imported %}
+    <div class="toast-container position-fixed top-0 end-0 p-3 mt-5">
+        <div class="toast show border-success" role="status" aria-live="polite" aria-atomic="true">
+            <div class="toast-header text-success">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <strong class="me-auto">Upload successful</strong>
+                <button class="btn-close" data-bs-dismiss="toast" type="button" aria-label="Close"></button>
+            </div>
+            <div class="toast-body">
+                <div class="fw-semibold">{{ imported }} rows imported</div>
+                <div>{{ skipped }} rows skipped · {{ customers }} customers imported</div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <section class="row g-3 mb-4" aria-label="Dashboard KPIs">
+        <div class="col-sm-6 col-xl-2">
+            <div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between gap-3"><div class="metric-label">Customers</div><span class="icon-chip"><i class="bi bi-people"></i></span></div>
+                <div class="metric-value mt-3">{{ summary.total_customers }}</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between gap-3"><div class="metric-label">Invoices</div><span class="icon-chip"><i class="bi bi-receipt"></i></span></div>
+                <div class="metric-value mt-3">{{ summary.total_invoices }}</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between gap-3"><div class="metric-label">Outstanding</div><span class="icon-chip"><i class="bi bi-currency-rupee"></i></span></div>
+                <div class="h3 fw-bold mt-3 mb-0">₹{{ "{:,.2f}".format(summary.total_outstanding) }}</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between gap-3"><div class="metric-label">Overdue</div><span class="icon-chip bg-danger"><i class="bi bi-exclamation-triangle"></i></span></div>
+                <div class="h3 fw-bold mt-3 mb-0">₹{{ "{:,.2f}".format(summary.overdue_amount) }}</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between gap-3"><div class="metric-label">Due This Week</div><span class="icon-chip bg-warning"><i class="bi bi-calendar-event"></i></span></div>
+                <div class="h3 fw-bold mt-3 mb-0">₹{{ "{:,.2f}".format(summary.due_this_week) }}</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-2">
+            <div class="card enterprise-card kpi-card h-100"><div class="card-body">
+                <div class="d-flex justify-content-between gap-3"><div class="metric-label">Latest Upload</div><span class="icon-chip"><i class="bi bi-cloud-check"></i></span></div>
+                <div class="fw-bold mt-3">{{ summary.latest_upload_time }}</div>
+            </div></div>
+        </div>
+    </section>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <section class="card enterprise-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">Invoice Search</h2>
+                            <p class="text-secondary mb-0">Search customer names or invoice numbers.</p>
+                        </div>
+                        <a class="btn btn-primary" href="{{ url_for('upload_page') }}"><i class="bi bi-cloud-arrow-up me-1"></i>Upload Workbook</a>
+                    </div>
+                    <form class="row g-2" method="get" action="{{ url_for('invoice_list') }}">
+                        <input name="bucket" type="hidden" value="{{ active_bucket }}">
+                        <div class="col-lg">
+                            <label class="visually-hidden" for="invoice-search">Search invoices</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                                <input class="form-control border-start-0" id="invoice-search" name="q" placeholder="Search customer or invoice number" type="search" value="{{ search }}" data-autocomplete='{{ customer_names|tojson }}'>
+                            </div>
+                        </div>
+                        <div class="col-sm-auto"><button class="btn btn-primary w-100" type="submit">Search</button></div>
+                        {% if search %}
+                        <div class="col-sm-auto"><a class="btn btn-outline-secondary w-100" href="{{ url_for('invoice_list') }}?bucket={{ active_bucket }}">Clear</a></div>
+                        {% endif %}
+                    </form>
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        {% for tab in bucket_summaries %}
+                        <a class="filter-chip text-decoration-none px-3 py-2 small fw-bold {{ 'active' if active_bucket == tab.key else '' }}"
+                           href="{{ url_for('invoice_list') }}?bucket={{ tab.key }}{% if search %}&q={{ search|urlencode }}{% endif %}">
+                            {{ tab.label }} · {{ tab.count }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </div>
+        <div class="col-xl-4">
+            <section class="card enterprise-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="icon-chip"><i class="bi bi-whatsapp"></i></span>
+                        <div>
+                            <h2 class="h5 fw-bold mb-0">WhatsApp Status</h2>
+                            <div class="text-secondary small">Twilio Sandbox endpoint</div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>Sandbox</span><span class="badge badge-soft badge-low">Connected</span></div>
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>Last Message</span><span class="text-secondary">Not persisted</span></div>
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>Last Customer</span><span class="text-secondary">—</span></div>
+                    <div class="d-flex justify-content-between py-2"><span>Last Reply Time</span><span class="text-secondary">—</span></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+            <section class="card enterprise-card h-100">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">Invoices</h2>
+                            <p class="text-secondary mb-0">Outstanding receivables as of {{ as_of.strftime('%d %b %Y') }}.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive p-2">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Customer</th><th>SPOC</th><th>Invoice</th><th>Invoice Date</th><th>Due Date</th>
+                                <th class="text-end">Amount</th><th class="text-end">Received</th><th class="text-end">Outstanding</th><th>Status</th><th>Risk</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for invoice in invoices %}
+                            <tr>
+                                <td class="fw-semibold"><a class="text-decoration-none" href="{{ url_for('customer_profile', customer_name=invoice.customer) }}">{{ invoice.customer }}</a></td>
+                                <td>{{ invoice.spoc }}</td>
+                                <td class="text-nowrap fw-semibold">{{ invoice.invoice_no }}</td>
+                                <td class="text-nowrap">{{ invoice.invoice_date.strftime('%d %b %Y') }}</td>
+                                <td class="text-nowrap">{{ invoice.due_date.strftime('%d %b %Y') if invoice.due_date else '—' }}</td>
+                                <td class="text-end text-nowrap">₹{{ "{:,.2f}".format(invoice.inv_amount) }}</td>
+                                <td class="text-end text-nowrap">₹{{ "{:,.2f}".format(invoice.received) }}</td>
+                                <td class="text-end text-nowrap fw-bold">₹{{ "{:,.2f}".format(invoice.outstanding) }}</td>
+                                <td><span class="badge badge-soft {{ 'badge-low' if invoice.ageing_bucket == 'Not Due' else 'badge-neutral' if invoice.ageing_bucket == 'Unknown' else 'badge-overdue' }}">{{ invoice.ageing_bucket }}</span></td>
+                                <td><span class="badge badge-soft badge-{{ invoice.risk_level|lower }}">{{ invoice.risk_level }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="text-center py-5" colspan="10">
+                                    <div class="empty-state p-5">
+                                        <i class="bi bi-inboxes display-5 text-secondary"></i>
+                                        <h3 class="h5 mt-3">No invoices uploaded yet.</h3>
+                                        <p class="text-secondary mb-3">Upload your AR workbook to begin.</p>
+                                        <a class="btn btn-primary" href="{{ url_for('upload_page') }}">Upload Workbook</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <div class="col-xl-4">
+            <section class="card enterprise-card mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-activity me-2"></i>Recent Activity</h2>
+                    {% if recent_invoices %}
+                    <div class="vstack gap-3">
+                        {% for invoice in recent_invoices %}
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <div class="fw-semibold">{{ invoice.invoice_no }}</div>
+                                <div class="text-secondary small">{{ invoice.customer }}</div>
+                            </div>
+                            <div class="text-end fw-bold">₹{{ "{:,.2f}".format(invoice.outstanding) }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state p-4 text-center text-secondary">Recent upload activity will appear here.</div>
+                    {% endif %}
+                </div>
+            </section>
+            <section class="card enterprise-card">
+                <div class="card-body p-4">
+                    <h2 class="h5 fw-bold mb-3"><i class="bi bi-building me-2"></i>Customer Profiles</h2>
+                    {% for profile in customer_profiles %}
+                    <a class="d-flex justify-content-between align-items-center gap-3 text-decoration-none py-3 border-bottom" href="{{ url_for('customer_profile', customer_name=profile.customer) }}">
+                        <div>
+                            <div class="fw-semibold text-dark">{{ profile.customer }}</div>
+                            <div class="text-secondary small">{{ profile.invoice_count }} invoices · {{ profile.spoc }}</div>
+                        </div>
+                        <span class="badge badge-soft badge-{{ profile.risk_level|lower }}">{{ profile.risk_level }}</span>
+                    </a>
+                    {% else %}
+                    <div class="empty-state p-4 text-center text-secondary">Customer profiles appear after upload.</div>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}

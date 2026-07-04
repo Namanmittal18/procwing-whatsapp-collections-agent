@@ -1,0 +1,8 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+procwing.db
+
+uploads/*
+!uploads/.gitkeep
